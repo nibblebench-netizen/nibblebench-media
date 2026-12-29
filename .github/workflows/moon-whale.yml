@@ -7,8 +7,9 @@ permissions: { contents: write }
 concurrency: { group: moon-whale, cancel-in-progress: true }
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-14, macos-26] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Build, run in the iPhone simulator, record
@@ -16,6 +17,6 @@ jobs:
       - name: Keep the results on this branch
         if: always()
         run: |
-          mkdir -p moon-whale/out && cp run.log moon-whale/out/ && cp -R results/. moon-whale/out/ || true
+          mkdir -p moon-whale/out/${{ matrix.os }} && cp run.log moon-whale/out/${{ matrix.os }}/ && cp -R results/. moon-whale/out/${{ matrix.os }}/ || true
           git config user.name moon-whale-build && git config user.email actions@users.noreply.github.com
           git add moon-whale/out && git commit -qm "Moon Whale: build results" && git pull -q --rebase && git push -q
